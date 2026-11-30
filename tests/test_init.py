@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 import click
 import pytest
 
-from gds_idea_app_kit import PKG_REPO_PREFIX, REPO_PREFIX
+from gds_idea_app_kit import GITHUB_ORG, PKG_REPO_PREFIX, REPO_PREFIX
 from gds_idea_app_kit.init import (
     _apply_template_vars,
     _copy_template,
@@ -735,6 +735,24 @@ def test_run_init_python_has_ci_workflows(tmp_path, monkeypatch):
     assert (project_dir / ".github" / "dependabot.yml").exists()
 
 
+def test_run_init_python_codeowners_has_org_substituted(tmp_path, monkeypatch):
+    """Python package CODEOWNERS also gets the @org/team substitution."""
+    monkeypatch.chdir(tmp_path)
+
+    with (
+        patch("gds_idea_app_kit.init.check_prerequisites"),
+        patch(
+            "gds_idea_app_kit.init._run_command",
+            side_effect=_make_fake_run_command_python("gds-idea-pkg-my-lib"),
+        ),
+    ):
+        run_init("python", "my-lib", "3.13")
+
+    content = (tmp_path / "gds-idea-pkg-my-lib" / ".github" / "CODEOWNERS").read_text()
+    assert "{{org}}" not in content
+    assert f"@{GITHUB_ORG}/gds-idea-senior-ds" in content
+
+
 def test_run_init_python_no_publish_flag(tmp_path, monkeypatch):
     """--no-publish flag produces a release.yml without the publish job."""
     monkeypatch.chdir(tmp_path)
@@ -982,6 +1000,30 @@ def test_run_init_repository_is_bare_name_without_org(tmp_path, monkeypatch, fra
     repository = re.search(r'repository="([^"]*)"', content).group(1)
     assert "/" not in repository
     assert not repository.endswith(".git")
+
+
+@pytest.mark.parametrize(
+    ("framework", "app_name"),
+    [("streamlit", "test-app"), ("infra", "test-infra"), ("static", "test-site")],
+)
+def test_run_init_codeowners_has_org_substituted(tmp_path, monkeypatch, framework, app_name):
+    """CODEOWNERS team references use the @org/team form, not a bare @team or a
+    literal unsubstituted {{org}} placeholder."""
+    monkeypatch.chdir(tmp_path)
+    repo_name = f"{REPO_PREFIX}-{app_name}"
+
+    with (
+        patch("gds_idea_app_kit.init.check_prerequisites"),
+        patch(
+            "gds_idea_app_kit.init._run_command",
+            side_effect=_fake_run_command_for(repo_name),
+        ),
+    ):
+        run_init(framework, app_name, "3.13")
+
+    content = (tmp_path / repo_name / ".github" / "CODEOWNERS").read_text()
+    assert "{{org}}" not in content
+    assert f"@{GITHUB_ORG}/gds-idea-senior-ds" in content
 
 
 @pytest.mark.parametrize(
