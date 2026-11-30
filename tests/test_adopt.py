@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from gds_idea_app_kit import GITHUB_ORG
 from gds_idea_app_kit.adopt import run_adopt
 from gds_idea_app_kit.manifest import MANIFEST_KEY, read_manifest
 
@@ -112,6 +113,22 @@ def test_adopt_creates_ci_cd_files(cdk_project):
     assert (cdk_project / ".github" / "workflows" / "ci_pr_cdk_app.yml").exists()
     assert (cdk_project / ".github" / "CODEOWNERS").exists()
     assert (cdk_project / ".github" / "dependabot.yml").exists()
+
+
+def test_adopt_codeowners_has_org_substituted(cdk_project):
+    """adopt's CODEOWNERS uses the @org/team form, not a literal {{org}}."""
+    os.chdir(cdk_project)
+
+    with (
+        patch("gds_idea_app_kit.adopt.check_tool_is_current"),
+        patch("gds_idea_app_kit.adopt.check_prerequisites"),
+        patch("gds_idea_app_kit.adopt._run_command", return_value=MagicMock()),
+    ):
+        run_adopt()
+
+    content = (cdk_project / ".github" / "CODEOWNERS").read_text()
+    assert "{{org}}" not in content
+    assert f"@{GITHUB_ORG}/gds-idea-senior-ds" in content
 
 
 def test_adopt_creates_licence(cdk_project):
@@ -314,6 +331,22 @@ def test_adopt_python_creates_workflows(python_project):
     assert (python_project / ".github" / "dependabot.yml").exists()
     assert (python_project / ".pre-commit-config.yaml").exists()
     assert (python_project / "LICENCE").exists()
+
+
+def test_adopt_python_codeowners_has_org_substituted(python_project):
+    """adopt's CODEOWNERS for Python packages uses the @org/team form."""
+    os.chdir(python_project)
+
+    with (
+        patch("gds_idea_app_kit.adopt.check_tool_is_current"),
+        patch("gds_idea_app_kit.adopt.check_prerequisites"),
+        patch("gds_idea_app_kit.adopt._run_command", return_value=MagicMock()),
+    ):
+        run_adopt()
+
+    content = (python_project / ".github" / "CODEOWNERS").read_text()
+    assert "{{org}}" not in content
+    assert f"@{GITHUB_ORG}/gds-idea-senior-ds" in content
 
 
 def test_adopt_python_writes_manifest(python_project):

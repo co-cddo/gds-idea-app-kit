@@ -1,6 +1,7 @@
 """Tests for the update command."""
 
 import os
+import re
 import urllib.error
 from datetime import datetime
 from pathlib import Path
@@ -8,6 +9,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from gds_idea_app_kit import GITHUB_ORG
 from gds_idea_app_kit.init import _apply_template_vars, _get_templates_dir
 from gds_idea_app_kit.manifest import (
     build_manifest,
@@ -408,6 +410,44 @@ def test_update_substitutes_year_in_licence(update_project):
 
     assert "{{year}}" not in content
     assert "Copyright (c)" in content
+
+
+def test_update_substitutes_org_in_codeowners(update_project):
+    """CODEOWNERS gets the real org substituted, not the literal {{org}} placeholder.
+
+    Regression test: run_update()'s template_vars previously omitted "org",
+    so every idea-app update run overwrote CODEOWNERS with a literal
+    "@{{org}}/gds-idea-senior-ds" instead of "@co-cddo/gds-idea-senior-ds".
+    """
+    os.chdir(update_project)
+    run_update(dry_run=False)
+
+    codeowners = update_project / ".github" / "CODEOWNERS"
+    content = codeowners.read_text()
+
+    assert "{{org}}" not in content
+    assert f"@{GITHUB_ORG}/gds-idea-senior-ds" in content
+
+
+def test_update_no_placeholder_remains_in_any_tracked_file(update_project):
+    """No tracked file should retain an unsubstituted {{...}} placeholder after update.
+
+    Generic guard against the same class of bug as the {{year}} and {{org}}
+    regressions: run_update()'s template_vars must cover every placeholder
+    used across all tracked template files.
+    """
+    os.chdir(update_project)
+    run_update(dry_run=False)
+
+    tracked = get_tracked_files("streamlit")
+    for dest_path in tracked.values():
+        dest_full = update_project / dest_path
+        if not dest_full.exists():
+            continue
+        content = dest_full.read_text()
+        assert not re.search(r"{{\s*\w+\s*}}", content), (
+            f"{dest_path} still contains an unsubstituted placeholder"
+        )
 
 
 def test_update_year_changes_from_fixture_value(update_project):

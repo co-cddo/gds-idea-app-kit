@@ -22,7 +22,7 @@ from pathlib import Path
 
 import click
 
-from gds_idea_app_kit import STATIC_FRAMEWORKS, WEB_FRAMEWORKS, __version__
+from gds_idea_app_kit import GITHUB_ORG, STATIC_FRAMEWORKS, WEB_FRAMEWORKS, __version__
 from gds_idea_app_kit.init import (
     GDS_IDEA_INDEX_URL,
     ZSCALER_FIX_REQUIREMENT,
@@ -394,6 +394,7 @@ def run_update(dry_run: bool, force: bool = False) -> None:
         "python_version": python_version,
         "python_version_nodot": python_version_nodot,
         "year": str(datetime.now().year),
+        "org": GITHUB_ORG,
     }
 
     templates_dir = _get_templates_dir()
