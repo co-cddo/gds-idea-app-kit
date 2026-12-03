@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from gds_idea_app_kit import GITHUB_ORG
+from gds_idea_app_kit import GITHUB_ORG, GITHUB_ORGS
 from gds_idea_app_kit.init import _apply_template_vars, _get_templates_dir
 from gds_idea_app_kit.manifest import (
     build_manifest,
@@ -427,6 +427,37 @@ def test_update_substitutes_org_in_codeowners(update_project):
 
     assert "{{org}}" not in content
     assert f"@{GITHUB_ORG}/gds-idea-senior-ds" in content
+
+
+@pytest.mark.parametrize("workflow_file", ["ci_cd_cdk_app.yml", "ci_pr_cdk_app.yml"])
+def test_update_substitutes_org_in_ci_workflows(update_project, workflow_file):
+    """CI/CD and CI (PR) workflow `uses:` references get the real org
+    substituted, not a literal unsubstituted {{org}} placeholder.
+    """
+    os.chdir(update_project)
+    run_update(dry_run=False)
+
+    workflow = update_project / ".github" / "workflows" / workflow_file
+    content = workflow.read_text()
+
+    assert "{{org}}" not in content
+    assert f"uses: {GITHUB_ORG}/" in content
+
+
+def test_update_org_override_substituted(update_project):
+    """run_update(org=...) overrides GITHUB_ORG in CODEOWNERS and CI workflows."""
+    os.chdir(update_project)
+    override_org = next(o for o in GITHUB_ORGS if o != GITHUB_ORG)
+
+    run_update(dry_run=False, org=override_org)
+
+    codeowners = (update_project / ".github" / "CODEOWNERS").read_text()
+    assert f"@{override_org}/gds-idea-senior-ds" in codeowners
+    assert GITHUB_ORG not in codeowners
+
+    ci_cd = (update_project / ".github" / "workflows" / "ci_cd_cdk_app.yml").read_text()
+    assert f"uses: {override_org}/" in ci_cd
+    assert f"uses: {GITHUB_ORG}/" not in ci_cd
 
 
 def test_update_no_placeholder_remains_in_any_tracked_file(update_project):

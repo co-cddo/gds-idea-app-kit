@@ -50,11 +50,12 @@ def _read_project_name(project_dir: Path) -> str | None:
     return config.get("project", {}).get("name")
 
 
-def _run_adopt_cdk(project_dir: Path) -> None:
+def _run_adopt_cdk(project_dir: Path, org: str = GITHUB_ORG) -> None:
     """Add CI/CD and config files to an existing CDK project.
 
     Args:
         project_dir: Root directory of the project.
+        org: GitHub org to use for repo/template references.
     """
     pyproject_path = project_dir / "pyproject.toml"
 
@@ -85,7 +86,7 @@ def _run_adopt_cdk(project_dir: Path) -> None:
     template_vars = {
         "app_name": app_name,
         "year": str(datetime.now().year),
-        "org": GITHUB_ORG,
+        "org": org,
     }
     templates = _get_templates_dir()
 
@@ -96,10 +97,12 @@ def _run_adopt_cdk(project_dir: Path) -> None:
     _copy_template(
         templates / "common" / "ci_cd_cdk_app.yml",
         project_dir / ".github" / "workflows" / "ci_cd_cdk_app.yml",
+        variables=template_vars,
     )
     _copy_template(
         templates / "common" / "ci_pr_cdk_app.yml",
         project_dir / ".github" / "workflows" / "ci_pr_cdk_app.yml",
+        variables=template_vars,
     )
 
     # CODEOWNERS
@@ -314,12 +317,13 @@ def _configure_pyproject_python(project_dir: Path, package_name: str) -> None:
         tomlkit.dump(config, f)
 
 
-def _run_adopt_python(project_dir: Path, no_publish: bool) -> None:
+def _run_adopt_python(project_dir: Path, no_publish: bool, org: str = GITHUB_ORG) -> None:
     """Add CI/CD, pre-commit, and tooling config to an existing Python package.
 
     Args:
         project_dir: Root directory of the project.
         no_publish: If True, use release workflow without publish step.
+        org: GitHub org to use for repo/template references.
     """
     # -- Check prerequisites --
     check_prerequisites(only=["uv", "git", "gitleaks"])
@@ -353,7 +357,7 @@ def _run_adopt_python(project_dir: Path, no_publish: bool) -> None:
     template_vars = {
         "app_name": app_name,
         "year": str(datetime.now().year),
-        "org": GITHUB_ORG,
+        "org": org,
     }
     templates = _get_templates_dir()
 
@@ -481,7 +485,7 @@ def _run_adopt_python(project_dir: Path, no_publish: bool) -> None:
     click.echo("You can now use 'idea-app update' to keep managed files up to date.")
 
 
-def run_adopt(no_publish: bool = False) -> None:
+def run_adopt(no_publish: bool = False, org: str | None = None) -> None:
     """Add CI/CD and config files to an existing project.
 
     Auto-detects project type:
@@ -494,7 +498,10 @@ def run_adopt(no_publish: bool = False) -> None:
 
     Args:
         no_publish: If True, skip the gds-idea-pypi publish workflow (python only).
+        org: GitHub org to use for repo/template references. Defaults to
+            GITHUB_ORG. Must be one of GITHUB_ORGS.
     """
+    org = org or GITHUB_ORG
     project_dir = Path.cwd()
     pyproject_path = project_dir / "pyproject.toml"
     cdk_json_path = project_dir / "cdk.json"
@@ -518,6 +525,6 @@ def run_adopt(no_publish: bool = False) -> None:
 
     # -- Detect project type and dispatch --
     if cdk_json_path.exists():
-        _run_adopt_cdk(project_dir)
+        _run_adopt_cdk(project_dir, org=org)
     else:
-        _run_adopt_python(project_dir, no_publish=no_publish)
+        _run_adopt_python(project_dir, no_publish=no_publish, org=org)

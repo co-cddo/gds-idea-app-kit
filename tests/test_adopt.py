@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from gds_idea_app_kit import GITHUB_ORG
+from gds_idea_app_kit import GITHUB_ORG, GITHUB_ORGS
 from gds_idea_app_kit.adopt import run_adopt
 from gds_idea_app_kit.manifest import MANIFEST_KEY, read_manifest
 
@@ -129,6 +129,45 @@ def test_adopt_codeowners_has_org_substituted(cdk_project):
     content = (cdk_project / ".github" / "CODEOWNERS").read_text()
     assert "{{org}}" not in content
     assert f"@{GITHUB_ORG}/gds-idea-senior-ds" in content
+
+
+@pytest.mark.parametrize("workflow_file", ["ci_cd_cdk_app.yml", "ci_pr_cdk_app.yml"])
+def test_adopt_ci_workflow_has_org_substituted(cdk_project, workflow_file):
+    """adopt's CI/CD and CI (PR) workflows use the real org in `uses:`
+    references, not a literal unsubstituted {{org}} placeholder."""
+    os.chdir(cdk_project)
+
+    with (
+        patch("gds_idea_app_kit.adopt.check_tool_is_current"),
+        patch("gds_idea_app_kit.adopt.check_prerequisites"),
+        patch("gds_idea_app_kit.adopt._run_command", return_value=MagicMock()),
+    ):
+        run_adopt()
+
+    content = (cdk_project / ".github" / "workflows" / workflow_file).read_text()
+    assert "{{org}}" not in content
+    assert f"uses: {GITHUB_ORG}/" in content
+
+
+def test_adopt_org_override_substituted(cdk_project):
+    """adopt(org=...) overrides GITHUB_ORG in CODEOWNERS and CI workflows."""
+    os.chdir(cdk_project)
+    override_org = next(o for o in GITHUB_ORGS if o != GITHUB_ORG)
+
+    with (
+        patch("gds_idea_app_kit.adopt.check_tool_is_current"),
+        patch("gds_idea_app_kit.adopt.check_prerequisites"),
+        patch("gds_idea_app_kit.adopt._run_command", return_value=MagicMock()),
+    ):
+        run_adopt(org=override_org)
+
+    codeowners = (cdk_project / ".github" / "CODEOWNERS").read_text()
+    assert f"@{override_org}/gds-idea-senior-ds" in codeowners
+    assert GITHUB_ORG not in codeowners
+
+    ci_cd = (cdk_project / ".github" / "workflows" / "ci_cd_cdk_app.yml").read_text()
+    assert f"uses: {override_org}/" in ci_cd
+    assert f"uses: {GITHUB_ORG}/" not in ci_cd
 
 
 def test_adopt_creates_licence(cdk_project):
