@@ -78,12 +78,13 @@ The project comes with CI/CD already configured. See the [CI/CD deployment guide
 ### Options
 
 ```bash
-idea-app init <framework> <app-name> [--python 3.13]
+idea-app init <framework> <app-name> [--python 3.13] [--org co-cddo]
 ```
 
 - `framework`: `streamlit`, `dash`, `fastapi`, or `static`
 - `app-name`: short name for your app (lowercase, hyphens ok). The `gds-idea-app-` prefix is added automatically.
 - `--python`: Python version for the project (default: 3.13)
+- `--org`: GitHub org to use for repo references and CI/CD workflows (default: `co-cddo`). Must be one of `co-cddo`, `gds-dtx`.
 
 ### After init
 
@@ -97,6 +98,8 @@ gh repo create co-cddo/gds-idea-app-my-dashboard --private --source . --push
 git remote add origin git@github.com:co-cddo/gds-idea-app-my-dashboard.git
 git push -u origin main
 ```
+
+The printed commands use `co-cddo` by default. If you scaffolded with `--org gds-dtx`, the commands above (and the repo references in the generated CI/CD workflows) use `gds-dtx` instead.
 
 Then open the project in VS Code and reopen in the dev container when prompted.
 
@@ -156,11 +159,12 @@ diff app_src/Dockerfile app_src/Dockerfile.new
 ### Options
 
 ```bash
-idea-app update [--dry-run] [--force]
+idea-app update [--dry-run] [--force] [--org co-cddo]
 ```
 
 - `--dry-run`: show what would change without writing anything
 - `--force`: overwrite all files, including ones you've modified locally
+- `--org`: GitHub org to use for template references (default: `co-cddo`). Must be one of `co-cddo`, `gds-dtx`.
 
 ## Other commands
 

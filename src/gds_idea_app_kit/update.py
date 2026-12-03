@@ -339,7 +339,7 @@ def _report_zscaler(project_dir: Path, framework: str) -> None:
         click.echo()
 
 
-def run_update(dry_run: bool, force: bool = False) -> None:
+def run_update(dry_run: bool, force: bool = False, org: str | None = None) -> None:
     """Update gds-idea-app-kit managed files in an existing project.
 
     Reads the manifest from pyproject.toml, plans updates by classifying each
@@ -348,7 +348,10 @@ def run_update(dry_run: bool, force: bool = False) -> None:
     Args:
         dry_run: If True, show what would change without applying.
         force: If True, overwrite locally modified files without creating .new files.
+        org: GitHub org to use for template references. Defaults to
+            GITHUB_ORG. Must be one of GITHUB_ORGS.
     """
+    org = org or GITHUB_ORG
     project_dir = Path.cwd()
     pyproject_path = project_dir / "pyproject.toml"
 
@@ -394,7 +397,7 @@ def run_update(dry_run: bool, force: bool = False) -> None:
         "python_version": python_version,
         "python_version_nodot": python_version_nodot,
         "year": str(datetime.now().year),
-        "org": GITHUB_ORG,
+        "org": org,
     }
 
     templates_dir = _get_templates_dir()

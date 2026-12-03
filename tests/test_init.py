@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 import click
 import pytest
 
-from gds_idea_app_kit import GITHUB_ORG, PKG_REPO_PREFIX, REPO_PREFIX
+from gds_idea_app_kit import GITHUB_ORG, GITHUB_ORGS, PKG_REPO_PREFIX, REPO_PREFIX
 from gds_idea_app_kit.init import (
     _apply_template_vars,
     _copy_template,
@@ -1024,6 +1024,86 @@ def test_run_init_codeowners_has_org_substituted(tmp_path, monkeypatch, framewor
     content = (tmp_path / repo_name / ".github" / "CODEOWNERS").read_text()
     assert "{{org}}" not in content
     assert f"@{GITHUB_ORG}/gds-idea-senior-ds" in content
+
+
+@pytest.mark.parametrize(
+    ("framework", "app_name"),
+    [("streamlit", "test-app"), ("infra", "test-infra"), ("static", "test-site")],
+)
+@pytest.mark.parametrize(
+    "workflow_file", ["ci_cd_cdk_app.yml", "ci_pr_cdk_app.yml"]
+)
+def test_run_init_ci_workflow_has_org_substituted(
+    tmp_path, monkeypatch, framework, app_name, workflow_file
+):
+    """CI/CD and CI (PR) workflow `uses:` references use the real org, not a
+    literal unsubstituted {{org}} placeholder."""
+    monkeypatch.chdir(tmp_path)
+    repo_name = f"{REPO_PREFIX}-{app_name}"
+
+    with (
+        patch("gds_idea_app_kit.init.check_prerequisites"),
+        patch(
+            "gds_idea_app_kit.init._run_command",
+            side_effect=_fake_run_command_for(repo_name),
+        ),
+    ):
+        run_init(framework, app_name, "3.13")
+
+    content = (
+        tmp_path / repo_name / ".github" / "workflows" / workflow_file
+    ).read_text()
+    assert "{{org}}" not in content
+    assert f"uses: {GITHUB_ORG}/" in content
+
+
+@pytest.mark.parametrize(
+    ("framework", "app_name"),
+    [("streamlit", "test-app"), ("infra", "test-infra"), ("static", "test-site")],
+)
+def test_run_init_org_override_substituted(tmp_path, monkeypatch, framework, app_name):
+    """Passing org= overrides GITHUB_ORG in CODEOWNERS and CI workflows."""
+    monkeypatch.chdir(tmp_path)
+    repo_name = f"{REPO_PREFIX}-{app_name}"
+    override_org = next(o for o in GITHUB_ORGS if o != GITHUB_ORG)
+
+    with (
+        patch("gds_idea_app_kit.init.check_prerequisites"),
+        patch(
+            "gds_idea_app_kit.init._run_command",
+            side_effect=_fake_run_command_for(repo_name),
+        ),
+    ):
+        run_init(framework, app_name, "3.13", org=override_org)
+
+    codeowners = (tmp_path / repo_name / ".github" / "CODEOWNERS").read_text()
+    assert f"@{override_org}/gds-idea-senior-ds" in codeowners
+    assert GITHUB_ORG not in codeowners
+
+    ci_cd = (
+        tmp_path / repo_name / ".github" / "workflows" / "ci_cd_cdk_app.yml"
+    ).read_text()
+    assert f"uses: {override_org}/" in ci_cd
+    assert f"uses: {GITHUB_ORG}/" not in ci_cd
+
+
+def test_run_init_org_override_default_when_not_given(tmp_path, monkeypatch):
+    """Omitting org= falls back to GITHUB_ORG."""
+    monkeypatch.chdir(tmp_path)
+    app_name = "test-app"
+    repo_name = f"{REPO_PREFIX}-{app_name}"
+
+    with (
+        patch("gds_idea_app_kit.init.check_prerequisites"),
+        patch(
+            "gds_idea_app_kit.init._run_command",
+            side_effect=_fake_run_command_for(repo_name),
+        ),
+    ):
+        run_init("streamlit", app_name, "3.13", org=None)
+
+    codeowners = (tmp_path / repo_name / ".github" / "CODEOWNERS").read_text()
+    assert f"@{GITHUB_ORG}/gds-idea-senior-ds" in codeowners
 
 
 @pytest.mark.parametrize(

@@ -2,7 +2,7 @@
 
 import click
 
-from gds_idea_app_kit import DEFAULT_PYTHON_VERSION, __version__
+from gds_idea_app_kit import DEFAULT_PYTHON_VERSION, GITHUB_ORGS, __version__
 
 # Allow underscores as aliases for hyphenated commands, so that both
 # ``idea-app smoke-test`` and ``idea-app smoke_test`` work.
@@ -10,6 +10,23 @@ _ALIASES: dict[str, str] = {
     "smoke_test": "smoke-test",
     "provide_role": "provide-role",
 }
+
+
+def _validate_org(ctx: click.Context, param: click.Parameter, value: str | None) -> str | None:
+    """Validate that --org, if given, is one of the supported GITHUB_ORGS."""
+    if value is not None and value not in GITHUB_ORGS:
+        raise click.BadParameter(
+            f"'{value}' is not a supported org. Choose from: {', '.join(GITHUB_ORGS)}."
+        )
+    return value
+
+
+_org_option = click.option(
+    "--org",
+    default=None,
+    callback=_validate_org,
+    help=f"GitHub org to use (default: GITHUB_ORG). Must be one of: {', '.join(GITHUB_ORGS)}.",
+)
 
 
 class AliasGroup(click.Group):
@@ -44,7 +61,8 @@ def cli():
     is_flag=True,
     help="Skip the gds-idea-pypi publish workflow (python projects only).",
 )
-def init(framework: str, app_name: str, python_version: str, no_publish: bool):
+@_org_option
+def init(framework: str, app_name: str, python_version: str, no_publish: bool, org: str | None):
     """Scaffold a new project: idea-app init <framework|infra|python> <app-name>."""
     from gds_idea_app_kit.init import run_init
 
@@ -53,17 +71,19 @@ def init(framework: str, app_name: str, python_version: str, no_publish: bool):
         app_name=app_name,
         python_version=python_version,
         no_publish=no_publish,
+        org=org,
     )
 
 
 @cli.command()
 @click.option("--dry-run", is_flag=True, help="Show what would change without applying.")
 @click.option("--force", is_flag=True, help="Overwrite locally modified files.")
-def update(dry_run: bool, force: bool):
+@_org_option
+def update(dry_run: bool, force: bool, org: str | None):
     """Update tool-owned files in an existing project."""
     from gds_idea_app_kit.update import run_update
 
-    run_update(dry_run=dry_run, force=force)
+    run_update(dry_run=dry_run, force=force, org=org)
 
 
 @cli.command("smoke-test")
@@ -106,8 +126,9 @@ def migrate():
     is_flag=True,
     help="Skip the gds-idea-pypi publish workflow (python packages only).",
 )
-def adopt(no_publish: bool):
+@_org_option
+def adopt(no_publish: bool, org: str | None):
     """Add CI/CD and config to an existing project (CDK or Python package)."""
     from gds_idea_app_kit.adopt import run_adopt
 
-    run_adopt(no_publish=no_publish)
+    run_adopt(no_publish=no_publish, org=org)

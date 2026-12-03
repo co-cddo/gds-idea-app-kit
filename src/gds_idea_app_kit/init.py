@@ -268,7 +268,13 @@ def _add_zscaler_group(project_dir: Path) -> None:
         tomlkit.dump(config, f)
 
 
-def run_init(framework: str, app_name: str, python_version: str, no_publish: bool = False) -> None:
+def run_init(
+    framework: str,
+    app_name: str,
+    python_version: str,
+    no_publish: bool = False,
+    org: str | None = None,
+) -> None:
     """Scaffold a new project.
 
     Creates a fully configured CDK project.  For web frameworks (streamlit,
@@ -282,15 +288,19 @@ def run_init(framework: str, app_name: str, python_version: str, no_publish: boo
         app_name: Name for the application.
         python_version: Python version for the project.
         no_publish: If True, skip the gds-idea-pypi publish workflow (python only).
+        org: GitHub org to use for repo/template references. Defaults to
+            GITHUB_ORG. Must be one of GITHUB_ORGS.
     """
+    org = org or GITHUB_ORG
+
     # Dispatch to dedicated handler for python package projects
     if framework == "python":
-        _run_init_python(app_name, python_version, no_publish)
+        _run_init_python(app_name, python_version, no_publish, org)
         return
 
     # Dispatch to dedicated handler for static site projects
     if framework in STATIC_FRAMEWORKS:
-        _run_init_static(app_name, python_version)
+        _run_init_static(app_name, python_version, org)
         return
 
     is_web = framework in WEB_FRAMEWORKS
@@ -344,7 +354,7 @@ def run_init(framework: str, app_name: str, python_version: str, no_publish: boo
         "python_version_nodot": python_version_nodot,
         "year": str(datetime.now().year),
         "repository": repo_name,
-        "org": GITHUB_ORG,
+        "org": org,
     }
     templates = _get_templates_dir()
 
@@ -418,12 +428,14 @@ def run_init(framework: str, app_name: str, python_version: str, no_publish: boo
     _copy_template(
         templates / "common" / "ci_cd_cdk_app.yml",
         project_dir / ".github" / "workflows" / "ci_cd_cdk_app.yml",
+        variables=template_vars,
     )
 
     # -- Copy CI (PR) workflow --
     _copy_template(
         templates / "common" / "ci_pr_cdk_app.yml",
         project_dir / ".github" / "workflows" / "ci_pr_cdk_app.yml",
+        variables=template_vars,
     )
 
     # -- Copy CODEOWNERS --
@@ -547,14 +559,14 @@ def run_init(framework: str, app_name: str, python_version: str, no_publish: boo
     click.echo(f"  cd {repo_name}")
     click.echo()
     click.echo("  # Create the GitHub repo (requires gh CLI):")
-    click.echo(f"  gh repo create {GITHUB_ORG}/{repo_name} --private --source . --push")
+    click.echo(f"  gh repo create {org}/{repo_name} --private --source . --push")
     click.echo()
     click.echo("  # Or add a remote manually:")
-    click.echo(f"  git remote add origin git@github.com:{GITHUB_ORG}/{repo_name}.git")
+    click.echo(f"  git remote add origin git@github.com:{org}/{repo_name}.git")
     click.echo("  git push -u origin main")
 
 
-def _run_init_static(app_name: str, python_version: str) -> None:
+def _run_init_static(app_name: str, python_version: str, org: str = GITHUB_ORG) -> None:
     """Scaffold a static site project using the StaticSite CDK construct.
 
     Creates an Eleventy site with GOV.UK styling, a build handler for Lambda,
@@ -563,6 +575,7 @@ def _run_init_static(app_name: str, python_version: str) -> None:
     Args:
         app_name: Name for the application.
         python_version: Python version for the CDK project.
+        org: GitHub org to use for repo/template references.
     """
     # -- Validate inputs --
     app_name = _sanitize_app_name(app_name)
@@ -608,7 +621,7 @@ def _run_init_static(app_name: str, python_version: str) -> None:
         "python_version_nodot": python_version.replace(".", ""),
         "year": str(datetime.now().year),
         "repository": repo_name,
-        "org": GITHUB_ORG,
+        "org": org,
     }
     templates = _get_templates_dir()
 
@@ -680,10 +693,12 @@ def _run_init_static(app_name: str, python_version: str) -> None:
     _copy_template(
         templates / "common" / "ci_cd_cdk_app.yml",
         project_dir / ".github" / "workflows" / "ci_cd_cdk_app.yml",
+        variables=template_vars,
     )
     _copy_template(
         templates / "common" / "ci_pr_cdk_app.yml",
         project_dir / ".github" / "workflows" / "ci_pr_cdk_app.yml",
+        variables=template_vars,
     )
     _copy_template(
         templates / "common" / "CODEOWNERS.template",
@@ -780,14 +795,16 @@ def _run_init_static(app_name: str, python_version: str) -> None:
     click.echo(f"  cd {repo_name}")
     click.echo()
     click.echo("  # Create the GitHub repo (requires gh CLI):")
-    click.echo(f"  gh repo create {GITHUB_ORG}/{repo_name} --private --source . --push")
+    click.echo(f"  gh repo create {org}/{repo_name} --private --source . --push")
     click.echo()
     click.echo("  # Or add a remote manually:")
-    click.echo(f"  git remote add origin git@github.com:{GITHUB_ORG}/{repo_name}.git")
+    click.echo(f"  git remote add origin git@github.com:{org}/{repo_name}.git")
     click.echo("  git push -u origin main")
 
 
-def _run_init_python(app_name: str, python_version: str, no_publish: bool) -> None:
+def _run_init_python(
+    app_name: str, python_version: str, no_publish: bool, org: str = GITHUB_ORG
+) -> None:
     """Scaffold a pure Python package project with hatch-vcs versioning.
 
     Creates a src-layout package with hatchling build system, hatch-vcs for
@@ -798,6 +815,7 @@ def _run_init_python(app_name: str, python_version: str, no_publish: bool) -> No
         app_name: Name for the package (used as gds-idea-pkg-{name}).
         python_version: Python version for the project.
         no_publish: If True, skip the gds-idea-pypi publish workflow.
+        org: GitHub org to use for repo/template references.
     """
     # -- Validate inputs --
     app_name = _sanitize_app_name(app_name)
@@ -912,7 +930,7 @@ def _run_init_python(app_name: str, python_version: str, no_publish: bool) -> No
         "app_name": app_name,
         "python_version": python_version,
         "year": str(datetime.now().year),
-        "org": GITHUB_ORG,
+        "org": org,
     }
 
     init_py = project_dir / "src" / package_name / "__init__.py"
@@ -1043,13 +1061,13 @@ def _run_init_python(app_name: str, python_version: str, no_publish: bool) -> No
     click.echo(f"  cd {repo_name}")
     click.echo()
     click.echo("  # Create the GitHub repo (requires gh CLI):")
-    click.echo(f"  gh repo create {GITHUB_ORG}/{repo_name} --public --source . --push")
+    click.echo(f"  gh repo create {org}/{repo_name} --public --source . --push")
     click.echo()
     click.echo("  # Configure repo settings, branch protection, and team access:")
     click.echo("  idea-gh init --type python-package")
     click.echo()
     click.echo("  # Or add a remote manually:")
-    click.echo(f"  git remote add origin git@github.com:{GITHUB_ORG}/{repo_name}.git")
+    click.echo(f"  git remote add origin git@github.com:{org}/{repo_name}.git")
     click.echo("  git push -u origin main")
     click.echo()
     click.echo("  # Check repo compliance at any time:")

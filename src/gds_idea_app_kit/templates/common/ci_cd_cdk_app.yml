@@ -13,15 +13,15 @@ permissions:
 jobs:
 
   ci_build:
-    uses: co-cddo/gds-idea-workflows-catalogue/.github/workflows/ci_build.yml@main
+    uses: {{org}}/gds-idea-workflows-catalogue/.github/workflows/ci_build.yml@main
 
   ci_lint:
-    uses: co-cddo/gds-idea-workflows-catalogue/.github/workflows/ci_lint.yml@main
+    uses: {{org}}/gds-idea-workflows-catalogue/.github/workflows/ci_lint.yml@main
 
   ci_tests:
-    uses: co-cddo/gds-idea-workflows-catalogue/.github/workflows/ci_tests.yml@main
+    uses: {{org}}/gds-idea-workflows-catalogue/.github/workflows/ci_tests.yml@main
 
   cd:
     needs: [ci_build, ci_lint, ci_tests]
-    uses: co-cddo/gds-idea-workflows-catalogue/.github/workflows/cd_workflow_cdk.yml@main
+    uses: {{org}}/gds-idea-workflows-catalogue/.github/workflows/cd_workflow_cdk.yml@main
     secrets: inherit

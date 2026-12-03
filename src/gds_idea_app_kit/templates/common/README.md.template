@@ -7,7 +7,7 @@ _Brief description of your application._
 - [uv](https://docs.astral.sh/uv/) for Python package management
 - [AWS CDK](https://docs.aws.amazon.com/cdk/) for infrastructure deployment
 - [Docker](https://www.docker.com/) for local development and production builds
-- SSH access to the `co-cddo` GitHub organisation
+- SSH access to the `{{org}}` GitHub organisation
 
 ## Getting started
 
