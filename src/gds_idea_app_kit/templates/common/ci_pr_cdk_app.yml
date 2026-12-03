@@ -3,7 +3,7 @@ name: CI (PR) Orchestrator for CDK Apps
 on:
   pull_request:
     types: [opened, synchronize, labeled]
-    branches: 
+    branches:
       - prod
       - dev
 
@@ -18,7 +18,7 @@ jobs:
     uses: {{org}}/gds-idea-workflows-catalogue/.github/workflows/ci_pr_dev.yml@main
     with:
       run-version-check: false
-      
+
   ci_build:
     if: github.event.action != 'labeled' || github.event.label.name != 'ai-review'
     uses: {{org}}/gds-idea-workflows-catalogue/.github/workflows/ci_build.yml@main
@@ -48,7 +48,7 @@ jobs:
     uses: {{org}}/gds-idea-workflows-catalogue/.github/workflows/ci_cdk_diff.yml@main
     with:
       run-version-check: false
-    secrets: inherit 
+    secrets: inherit
 
   ai-review:
     if: github.event.action == 'labeled' && github.event.label.name == 'ai-review'

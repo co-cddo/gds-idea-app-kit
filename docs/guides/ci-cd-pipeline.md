@@ -25,7 +25,7 @@ Make sure all tools and packages are up to date (check gds-idea-pypi (https://co
 8. Dev → prod PR — raise a PR from dev to prod. Requires approval from a senior data scientist.
 
 ### How it works in practice
-- On PR to dev/prod: runs lint, tests, build, CDK diff. Fix and push again if any check fails. 
+- On PR to dev/prod: runs lint, tests, build, CDK diff. Fix and push again if any check fails.
 ![alt text](<screenshots/pr_checks.png>)
 - On push to dev: runs checks then deploys to the dev AWS account. Check progress in Github Actions tab.
 - On push to prod: runs checks then deploys to the prod AWS account. Check progress in Github Actions tab.

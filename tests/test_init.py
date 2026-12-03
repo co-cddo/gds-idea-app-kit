@@ -1030,9 +1030,7 @@ def test_run_init_codeowners_has_org_substituted(tmp_path, monkeypatch, framewor
     ("framework", "app_name"),
     [("streamlit", "test-app"), ("infra", "test-infra"), ("static", "test-site")],
 )
-@pytest.mark.parametrize(
-    "workflow_file", ["ci_cd_cdk_app.yml", "ci_pr_cdk_app.yml"]
-)
+@pytest.mark.parametrize("workflow_file", ["ci_cd_cdk_app.yml", "ci_pr_cdk_app.yml"])
 def test_run_init_ci_workflow_has_org_substituted(
     tmp_path, monkeypatch, framework, app_name, workflow_file
 ):
@@ -1050,9 +1048,7 @@ def test_run_init_ci_workflow_has_org_substituted(
     ):
         run_init(framework, app_name, "3.13")
 
-    content = (
-        tmp_path / repo_name / ".github" / "workflows" / workflow_file
-    ).read_text()
+    content = (tmp_path / repo_name / ".github" / "workflows" / workflow_file).read_text()
     assert "{{org}}" not in content
     assert f"uses: {GITHUB_ORG}/" in content
 
@@ -1080,9 +1076,7 @@ def test_run_init_org_override_substituted(tmp_path, monkeypatch, framework, app
     assert f"@{override_org}/gds-idea-senior-ds" in codeowners
     assert GITHUB_ORG not in codeowners
 
-    ci_cd = (
-        tmp_path / repo_name / ".github" / "workflows" / "ci_cd_cdk_app.yml"
-    ).read_text()
+    ci_cd = (tmp_path / repo_name / ".github" / "workflows" / "ci_cd_cdk_app.yml").read_text()
     assert f"uses: {override_org}/" in ci_cd
     assert f"uses: {GITHUB_ORG}/" not in ci_cd
 
