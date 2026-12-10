@@ -1,0 +1,11 @@
+name: Monthly tech debt scan
+
+on:
+  schedule:
+    - cron: "0 6 1 * *" # 06:00 UTC on the 1st of each month
+  workflow_dispatch:
+
+jobs:
+  techdebt:
+    uses: {{org}}/gds-idea-workflows-catalogue/.github/workflows/ci_techdebt.yml@main
+    secrets: inherit

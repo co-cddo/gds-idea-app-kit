@@ -34,7 +34,8 @@ gds-idea-app-{name}/
 │   ├── dependabot.yml
 │   └── workflows/
 │       ├── ci_cd_cdk_app.yml       # Deploy on push to dev/prod
-│       └── ci_pr_cdk_app.yml       # PR checks
+│       ├── ci_pr_cdk_app.yml       # PR checks
+│       └── techdebt.yml            # Monthly tech debt scan
 ├── .gitignore
 ├── LICENCE
 ├── README.md
@@ -68,7 +69,8 @@ gds-idea-app-{name}/
 │   ├── dependabot.yml
 │   └── workflows/
 │       ├── ci_cd_cdk_app.yml       # Deploy on push to dev/prod
-│       └── ci_pr_cdk_app.yml       # PR checks
+│       ├── ci_pr_cdk_app.yml       # PR checks
+│       └── techdebt.yml            # Monthly tech debt scan
 ├── .gitignore
 ├── LICENCE
 ├── README.md
@@ -89,7 +91,8 @@ gds-idea-app-{name}/
 │   ├── dependabot.yml
 │   └── workflows/
 │       ├── ci_cd_cdk_app.yml
-│       └── ci_pr_cdk_app.yml
+│       ├── ci_pr_cdk_app.yml
+│       └── techdebt.yml
 ├── .gitignore
 ├── LICENCE
 ├── README.md
@@ -113,7 +116,8 @@ gds-idea-pkg-{name}/
 │   ├── dependabot.yml
 │   └── workflows/
 │       ├── ci.yml                  # Lint + test + build
-│       └── release.yml             # Tag + release + publish on merge
+│       ├── release.yml             # Tag + release + publish on merge
+│       └── techdebt.yml            # Monthly tech debt scan
 ├── .gitignore
 ├── LICENCE
 ├── README.md

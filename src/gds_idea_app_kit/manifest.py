@@ -20,6 +20,7 @@ MANIFEST_KEY = "gds-idea-app-kit"
 TOOL_OWNED_FILES = {
     "common/ci_cd_cdk_app.yml": ".github/workflows/ci_cd_cdk_app.yml",
     "common/ci_pr_cdk_app.yml": ".github/workflows/ci_pr_cdk_app.yml",
+    "common/techdebt.yml": ".github/workflows/techdebt.yml",
     "common/CODEOWNERS.template": ".github/CODEOWNERS",
     "common/dependabot.yml": ".github/dependabot.yml",
     "common/LICENCE": "LICENCE",
@@ -47,6 +48,7 @@ FRAMEWORK_OWNED_FILES = {
 PYTHON_OWNED_FILES = {
     "python/ci.yml": ".github/workflows/ci.yml",
     "python/release.yml": ".github/workflows/release.yml",
+    "common/techdebt.yml": ".github/workflows/techdebt.yml",
     "python/CODEOWNERS.template": ".github/CODEOWNERS",
     "python/dependabot.yml": ".github/dependabot.yml",
     "python/pre-commit-config.yaml": ".pre-commit-config.yaml",
@@ -57,6 +59,7 @@ PYTHON_OWNED_FILES = {
 STATIC_OWNED_FILES = {
     "common/ci_cd_cdk_app.yml": ".github/workflows/ci_cd_cdk_app.yml",
     "common/ci_pr_cdk_app.yml": ".github/workflows/ci_pr_cdk_app.yml",
+    "common/techdebt.yml": ".github/workflows/techdebt.yml",
     "common/CODEOWNERS.template": ".github/CODEOWNERS",
     "common/dependabot.yml": ".github/dependabot.yml",
     "common/LICENCE": "LICENCE",

@@ -150,15 +150,15 @@ def test_tracked_files_infra_has_common_only():
 
 
 def test_tracked_files_infra_count():
-    """Infra projects track exactly 5 common files."""
+    """Infra projects track exactly 6 common files."""
     tracked = get_tracked_files("infra")
-    assert len(tracked) == 5
+    assert len(tracked) == 6
 
 
 def test_tracked_files_web_count():
-    """Web projects track 14 files (5 common + 7 web + 2 per-framework)."""
+    """Web projects track 15 files (6 common + 7 web + 2 per-framework)."""
     tracked = get_tracked_files("streamlit")
-    assert len(tracked) == 14
+    assert len(tracked) == 15
 
 
 @pytest.mark.parametrize("framework", ["streamlit", "dash", "fastapi"])
@@ -328,3 +328,14 @@ def test_build_write_read_roundtrip(tracked_project):
     assert result["app_name"] == manifest["app_name"]
     assert result["tool_version"] == manifest["tool_version"]
     assert dict(result["files"]) == manifest["files"]
+
+
+# ---- techdebt caller ----
+
+
+@pytest.mark.parametrize(
+    "project_type", ["streamlit", "dash", "fastapi", "static", "infra", "python"]
+)
+def test_every_project_type_tracks_the_techdebt_caller(project_type):
+    tracked = get_tracked_files(project_type)
+    assert tracked["common/techdebt.yml"] == ".github/workflows/techdebt.yml"

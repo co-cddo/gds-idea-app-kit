@@ -551,6 +551,7 @@ def test_run_init_infra_creates_ci_cd_files(tmp_path, monkeypatch):
     project_dir = tmp_path / "gds-idea-app-test-infra"
     assert (project_dir / ".github" / "workflows" / "ci_cd_cdk_app.yml").exists()
     assert (project_dir / ".github" / "workflows" / "ci_pr_cdk_app.yml").exists()
+    assert (project_dir / ".github" / "workflows" / "techdebt.yml").exists()
     assert (project_dir / ".github" / "CODEOWNERS").exists()
     assert (project_dir / ".github" / "dependabot.yml").exists()
 
@@ -731,6 +732,7 @@ def test_run_init_python_has_ci_workflows(tmp_path, monkeypatch):
     project_dir = tmp_path / "gds-idea-pkg-my-lib"
     assert (project_dir / ".github" / "workflows" / "ci.yml").exists()
     assert (project_dir / ".github" / "workflows" / "release.yml").exists()
+    assert (project_dir / ".github" / "workflows" / "techdebt.yml").exists()
     assert (project_dir / ".github" / "CODEOWNERS").exists()
     assert (project_dir / ".github" / "dependabot.yml").exists()
 
@@ -1030,7 +1032,9 @@ def test_run_init_codeowners_has_org_substituted(tmp_path, monkeypatch, framewor
     ("framework", "app_name"),
     [("streamlit", "test-app"), ("infra", "test-infra"), ("static", "test-site")],
 )
-@pytest.mark.parametrize("workflow_file", ["ci_cd_cdk_app.yml", "ci_pr_cdk_app.yml"])
+@pytest.mark.parametrize(
+    "workflow_file", ["ci_cd_cdk_app.yml", "ci_pr_cdk_app.yml", "techdebt.yml"]
+)
 def test_run_init_ci_workflow_has_org_substituted(
     tmp_path, monkeypatch, framework, app_name, workflow_file
 ):

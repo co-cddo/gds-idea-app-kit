@@ -104,6 +104,11 @@ def _run_adopt_cdk(project_dir: Path, org: str = GITHUB_ORG) -> None:
         project_dir / ".github" / "workflows" / "ci_pr_cdk_app.yml",
         variables=template_vars,
     )
+    _copy_template(
+        templates / "common" / "techdebt.yml",
+        project_dir / ".github" / "workflows" / "techdebt.yml",
+        variables=template_vars,
+    )
 
     # CODEOWNERS
     _copy_template(
@@ -368,6 +373,11 @@ def _run_adopt_python(project_dir: Path, no_publish: bool, org: str = GITHUB_ORG
     _copy_template(
         templates / "python" / "ci.yml",
         project_dir / ".github" / "workflows" / "ci.yml",
+    )
+    _copy_template(
+        templates / "common" / "techdebt.yml",
+        project_dir / ".github" / "workflows" / "techdebt.yml",
+        variables=template_vars,
     )
 
     # Release workflow (with or without publish)

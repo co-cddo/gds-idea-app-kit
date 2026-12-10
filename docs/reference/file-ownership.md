@@ -10,6 +10,7 @@
 |---|---|
 | `.github/workflows/ci_cd_cdk_app.yml` | CI/CD orchestrator |
 | `.github/workflows/ci_pr_cdk_app.yml` | PR checks orchestrator |
+| `.github/workflows/techdebt.yml` | Monthly tech debt scan (opens an issue) |
 | `.github/CODEOWNERS` | Code review requirements |
 | `.github/dependabot.yml` | Dependency update configuration |
 | `.devcontainer/devcontainer.json` | Dev container configuration |
@@ -43,6 +44,7 @@
 |---|---|
 | `.github/workflows/ci_cd_cdk_app.yml` | CI/CD orchestrator |
 | `.github/workflows/ci_pr_cdk_app.yml` | PR checks orchestrator |
+| `.github/workflows/techdebt.yml` | Monthly tech debt scan (opens an issue) |
 | `.github/CODEOWNERS` | Code review requirements |
 | `.github/dependabot.yml` | Dependency update configuration |
 | `.devcontainer/devcontainer.json` | Dev container configuration |
@@ -73,6 +75,7 @@
 |---|---|
 | `.github/workflows/ci_cd_cdk_app.yml` | CI/CD orchestrator |
 | `.github/workflows/ci_pr_cdk_app.yml` | PR checks orchestrator |
+| `.github/workflows/techdebt.yml` | Monthly tech debt scan (opens an issue) |
 | `.github/CODEOWNERS` | Code review requirements |
 | `.github/dependabot.yml` | Dependency update configuration |
 | `LICENCE` | MIT licence |
@@ -94,6 +97,7 @@
 |---|---|
 | `.github/workflows/ci.yml` | CI orchestrator (lint, test, build) |
 | `.github/workflows/release.yml` | Release + publish orchestrator |
+| `.github/workflows/techdebt.yml` | Monthly tech debt scan (opens an issue) |
 | `.github/CODEOWNERS` | Code review requirements |
 | `.github/dependabot.yml` | Dependency update configuration |
 | `.pre-commit-config.yaml` | Pre-commit hook configuration |

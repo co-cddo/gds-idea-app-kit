@@ -437,6 +437,11 @@ def run_init(
         project_dir / ".github" / "workflows" / "ci_pr_cdk_app.yml",
         variables=template_vars,
     )
+    _copy_template(
+        templates / "common" / "techdebt.yml",
+        project_dir / ".github" / "workflows" / "techdebt.yml",
+        variables=template_vars,
+    )
 
     # -- Copy CODEOWNERS --
     _copy_template(
@@ -701,6 +706,11 @@ def _run_init_static(app_name: str, python_version: str, org: str = GITHUB_ORG) 
         variables=template_vars,
     )
     _copy_template(
+        templates / "common" / "techdebt.yml",
+        project_dir / ".github" / "workflows" / "techdebt.yml",
+        variables=template_vars,
+    )
+    _copy_template(
         templates / "common" / "CODEOWNERS.template",
         project_dir / ".github" / "CODEOWNERS",
         variables=template_vars,
@@ -949,6 +959,11 @@ def _run_init_python(
     _copy_template(
         templates / "python" / "ci.yml",
         project_dir / ".github" / "workflows" / "ci.yml",
+    )
+    _copy_template(
+        templates / "common" / "techdebt.yml",
+        project_dir / ".github" / "workflows" / "techdebt.yml",
+        variables=template_vars,
     )
     if no_publish:
         _copy_template(
