@@ -1,8 +1,6 @@
-name: Monthly tech debt scan
+name: Tech Debt Scan
 
 on:
-  schedule:
-    - cron: "0 6 1 * *" # 06:00 UTC on the 1st of each month
   workflow_dispatch:
 
 jobs:

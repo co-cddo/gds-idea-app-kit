@@ -35,7 +35,7 @@ gds-idea-app-{name}/
 │   └── workflows/
 │       ├── ci_cd_cdk_app.yml       # Deploy on push to dev/prod
 │       ├── ci_pr_cdk_app.yml       # PR checks
-│       └── techdebt.yml            # Monthly tech debt scan
+│       └── techdebt.yml            # Tech Debt Scan
 ├── .gitignore
 ├── LICENCE
 ├── README.md
@@ -70,7 +70,7 @@ gds-idea-app-{name}/
 │   └── workflows/
 │       ├── ci_cd_cdk_app.yml       # Deploy on push to dev/prod
 │       ├── ci_pr_cdk_app.yml       # PR checks
-│       └── techdebt.yml            # Monthly tech debt scan
+│       └── techdebt.yml            # Tech Debt Scan
 ├── .gitignore
 ├── LICENCE
 ├── README.md
@@ -117,7 +117,7 @@ gds-idea-pkg-{name}/
 │   └── workflows/
 │       ├── ci.yml                  # Lint + test + build
 │       ├── release.yml             # Tag + release + publish on merge
-│       └── techdebt.yml            # Monthly tech debt scan
+│       └── techdebt.yml            # Tech Debt Scan
 ├── .gitignore
 ├── LICENCE
 ├── README.md

@@ -61,11 +61,11 @@ A two-job workflow calling reusable workflows in sequence:
 
 If `--no-publish` was used during scaffold, only the release job is present.
 
-## Monthly tech debt scan
+## Tech Debt Scan
 
 ### `techdebt.yml` (all project types)
 
-Triggered on the 1st of each month at 06:00 UTC, or by hand with `workflow_dispatch`. Calls `ci_techdebt.yml`, which scans the default branch with the AI reviewer and opens a dated issue labelled `ai-review`. The issue compares the findings with the previous scan's issue, if there is one. A second run on the same UTC day is refused.
+Run by hand from the Actions tab (Run workflow) or with `gh workflow run techdebt.yml`. Calls `ci_techdebt.yml`, which scans the default branch with the AI reviewer and opens a dated issue labelled `ai-review`. The issue compares the findings with the previous scan's issue, if there is one. A second run on the same UTC day is refused.
 
 Needs the `gds-idea-ai-reviewer` GitHub App installed on the repo with the Issues permission accepted, and an `ai-review` label in the repo.
 
@@ -84,7 +84,7 @@ All reusable workflows live in [`co-cddo/gds-idea-workflows-catalogue`](https://
 | `ci_pyproject_version.yml` | Version bump check |
 | `ci_cdk_diff.yml` | CDK diff on PRs |
 | `cd_workflow_cdk.yml` | CDK deploy |
-| `ci_techdebt.yml` | Monthly tech debt scan (all project types) |
+| `ci_techdebt.yml` | Tech Debt Scan (all project types) |
 
 ### Python package workflows
 
