@@ -1,0 +1,9 @@
+name: Tech Debt Scan
+
+on:
+  workflow_dispatch:
+
+jobs:
+  techdebt:
+    uses: {{org}}/gds-idea-workflows-catalogue/.github/workflows/ci_techdebt.yml@main
+    secrets: inherit

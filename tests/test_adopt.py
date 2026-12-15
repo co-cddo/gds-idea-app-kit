@@ -111,6 +111,7 @@ def test_adopt_creates_ci_cd_files(cdk_project):
 
     assert (cdk_project / ".github" / "workflows" / "ci_cd_cdk_app.yml").exists()
     assert (cdk_project / ".github" / "workflows" / "ci_pr_cdk_app.yml").exists()
+    assert (cdk_project / ".github" / "workflows" / "techdebt.yml").exists()
     assert (cdk_project / ".github" / "CODEOWNERS").exists()
     assert (cdk_project / ".github" / "dependabot.yml").exists()
 
@@ -366,6 +367,7 @@ def test_adopt_python_creates_workflows(python_project):
 
     assert (python_project / ".github" / "workflows" / "ci.yml").exists()
     assert (python_project / ".github" / "workflows" / "release.yml").exists()
+    assert (python_project / ".github" / "workflows" / "techdebt.yml").exists()
     assert (python_project / ".github" / "CODEOWNERS").exists()
     assert (python_project / ".github" / "dependabot.yml").exists()
     assert (python_project / ".pre-commit-config.yaml").exists()
