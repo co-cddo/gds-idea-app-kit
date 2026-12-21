@@ -611,3 +611,22 @@ def test_adopt_python_does_not_duplicate_version_file_exclude(python_project):
 
     excludes = list(config["tool"]["ruff"].get("extend-exclude", []))
     assert excludes.count("src/mylib/_version.py") == 1
+
+
+def test_adopt_python_org_override_substituted(python_project):
+    """adopt(org=...) uses that org in Python package workflows and CODEOWNERS."""
+    os.chdir(python_project)
+    override_org = next(o for o in GITHUB_ORGS if o != GITHUB_ORG)
+
+    with (
+        patch("gds_idea_app_kit.adopt.check_tool_is_current"),
+        patch("gds_idea_app_kit.adopt.check_prerequisites"),
+        patch("gds_idea_app_kit.adopt._run_command", return_value=MagicMock()),
+    ):
+        run_adopt(org=override_org)
+
+    for workflow in ("ci.yml", "release.yml"):
+        content = (python_project / ".github" / "workflows" / workflow).read_text()
+        assert "{{org}}" not in content
+        assert f"uses: {override_org}/" in content
+        assert f"uses: {GITHUB_ORG}/" not in content

@@ -3,6 +3,7 @@ repos:
     rev: v5.0.0
     hooks:
       - id: check-yaml
+        exclude: ^src/gds_idea_app_kit/templates/
       - id: check-toml
       - id: check-merge-conflict
       - id: end-of-file-fixer

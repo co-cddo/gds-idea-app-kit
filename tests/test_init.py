@@ -18,6 +18,7 @@ from gds_idea_app_kit.init import (
     _sanitize_app_name,
     run_init,
 )
+from gds_idea_app_kit.manifest import read_manifest
 
 GDS_IDEA_INDEX_URL = "https://co-cddo.github.io/gds-idea-pypi/simple/"
 
@@ -1361,3 +1362,32 @@ def test_run_init_python_package_has_no_zscaler_group(tmp_path, monkeypatch):
         run_init("python", "test-pkg", "3.13", no_publish=True)
 
     assert not any("zscaler" in " ".join(c) for c in uv_add_calls)
+
+
+def test_run_init_python_org_override_substituted(tmp_path, monkeypatch):
+    """Python init with org= uses that org in workflows, CODEOWNERS and README."""
+    monkeypatch.chdir(tmp_path)
+    override_org = next(o for o in GITHUB_ORGS if o != GITHUB_ORG)
+
+    with (
+        patch("gds_idea_app_kit.init.check_prerequisites"),
+        patch(
+            "gds_idea_app_kit.init._run_command",
+            side_effect=_make_fake_run_command_python("gds-idea-pkg-my-lib"),
+        ),
+    ):
+        run_init("python", "my-lib", "3.13", org=override_org)
+
+    project_dir = tmp_path / "gds-idea-pkg-my-lib"
+    for workflow in ("ci.yml", "release.yml"):
+        content = (project_dir / ".github" / "workflows" / workflow).read_text()
+        assert "{{org}}" not in content
+        assert f"uses: {override_org}/" in content
+        assert f"uses: {GITHUB_ORG}/" not in content
+
+    readme = (project_dir / "README.md").read_text()
+    assert f"git@github.com:{override_org}/gds-idea-pkg-my-lib.git" in readme
+    assert "{{org}}" not in readme
+
+    manifest = read_manifest(project_dir)
+    assert manifest["org"] == override_org
