@@ -235,6 +235,7 @@ def _update_manifest(
     framework: str,
     app_name: str,
     python_version: str,
+    org: str,
 ) -> None:
     """Rebuild and write the manifest after applying updates.
 
@@ -243,6 +244,7 @@ def _update_manifest(
         framework: The framework name (e.g. "streamlit").
         app_name: The application name.
         python_version: The Python version string.
+        org: The GitHub org to record in the manifest.
     """
     click.echo()
     click.echo("Updating manifest...")
@@ -251,6 +253,7 @@ def _update_manifest(
         app_name=app_name,
         tool_version=__version__,
         project_dir=project_dir,
+        org=org,
     )
     new_manifest["python_version"] = python_version
     write_manifest(project_dir, new_manifest)
@@ -348,10 +351,9 @@ def run_update(dry_run: bool, force: bool = False, org: str | None = None) -> No
     Args:
         dry_run: If True, show what would change without applying.
         force: If True, overwrite locally modified files without creating .new files.
-        org: GitHub org to use for template references. Defaults to
-            GITHUB_ORG. Must be one of GITHUB_ORGS.
+        org: GitHub org to use for template references. Defaults to the org
+            recorded in the manifest, then GITHUB_ORG. Must be one of GITHUB_ORGS.
     """
-    org = org or GITHUB_ORG
     project_dir = Path.cwd()
     pyproject_path = project_dir / "pyproject.toml"
 
@@ -377,6 +379,8 @@ def run_update(dry_run: bool, force: bool = False, org: str | None = None) -> No
     if not framework or not app_name:
         click.echo("Error: Manifest is missing framework or app_name.", err=True)
         sys.exit(1)
+
+    org = org or manifest.get("org") or GITHUB_ORG
 
     # -- Check version --
     _check_version(manifest)
@@ -416,4 +420,4 @@ def run_update(dry_run: bool, force: bool = False, org: str | None = None) -> No
 
     has_writes = any(item.action in (Action.CREATE, Action.UPDATE, Action.FORCE) for item in plan)
     if not dry_run and has_writes:
-        _update_manifest(project_dir, framework, app_name, python_version)
+        _update_manifest(project_dir, framework, app_name, python_version, org)

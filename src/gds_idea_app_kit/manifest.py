@@ -154,6 +154,7 @@ def build_manifest(
     app_name: str,
     tool_version: str,
     project_dir: Path,
+    org: str | None = None,
 ) -> dict:
     """Build a manifest dict by hashing the tracked files in project_dir.
 
@@ -162,6 +163,7 @@ def build_manifest(
         app_name: The application name.
         tool_version: The version of gds-idea-app-kit that generated the project.
         project_dir: Root directory of the project.
+        org: GitHub org the project belongs to. Recorded so `update` keeps using it.
 
     Returns:
         Complete manifest dict ready to write to pyproject.toml.
@@ -180,5 +182,7 @@ def build_manifest(
         "tool_version": tool_version,
         "files": file_hashes,
     }
+    if org:
+        manifest["org"] = org
 
     return manifest

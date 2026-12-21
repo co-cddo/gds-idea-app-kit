@@ -339,3 +339,29 @@ def test_build_write_read_roundtrip(tracked_project):
 def test_every_project_type_tracks_the_techdebt_caller(project_type):
     tracked = get_tracked_files(project_type)
     assert tracked["common/techdebt.yml"] == ".github/workflows/techdebt.yml"
+
+
+# ---- org ----
+
+
+def test_build_manifest_records_org(tracked_project):
+    """build_manifest stores the org when given, so update can reuse it."""
+    manifest = build_manifest(
+        framework="streamlit",
+        app_name="org-app",
+        tool_version="0.1.0",
+        project_dir=tracked_project,
+        org="gds-dtx",
+    )
+    assert manifest["org"] == "gds-dtx"
+
+
+def test_build_manifest_omits_org_when_not_given(tracked_project):
+    """build_manifest leaves org out when none is given."""
+    manifest = build_manifest(
+        framework="streamlit",
+        app_name="org-app",
+        tool_version="0.1.0",
+        project_dir=tracked_project,
+    )
+    assert "org" not in manifest

@@ -1067,3 +1067,17 @@ def test_update_no_zscaler_warning_when_groups_present(update_project, capsys):
     run_update(dry_run=False)
 
     assert "Action needed" not in capsys.readouterr().out
+
+
+def test_update_reuses_org_from_manifest(update_project):
+    """run_update without org= keeps the org recorded in the manifest."""
+    os.chdir(update_project)
+    override_org = next(o for o in GITHUB_ORGS if o != GITHUB_ORG)
+
+    run_update(dry_run=False, org=override_org)
+    run_update(dry_run=False, force=True)
+
+    codeowners = (update_project / ".github" / "CODEOWNERS").read_text()
+    assert f"@{override_org}/gds-idea-senior-ds" in codeowners
+    assert GITHUB_ORG not in codeowners
+    assert read_manifest(update_project)["org"] == override_org
