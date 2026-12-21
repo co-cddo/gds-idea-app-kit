@@ -13,7 +13,7 @@ _Brief description of your package._
 1. Clone the repository:
 
    ```bash
-   git clone git@github.com:co-cddo/gds-idea-pkg-{{app_name}}.git
+   git clone git@github.com:{{org}}/gds-idea-pkg-{{app_name}}.git
    cd gds-idea-pkg-{{app_name}}
    ```
 

@@ -10,5 +10,5 @@ permissions:
 
 jobs:
   release:
-    uses: co-cddo/gds-idea-workflows-catalogue/.github/workflows/auto_tag_release.yml@main
+    uses: {{org}}/gds-idea-workflows-catalogue/.github/workflows/auto_tag_release.yml@main
     secrets: inherit

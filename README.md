@@ -164,7 +164,7 @@ idea-app update [--dry-run] [--force] [--org co-cddo]
 
 - `--dry-run`: show what would change without writing anything
 - `--force`: overwrite all files, including ones you've modified locally
-- `--org`: GitHub org to use for template references (default: `co-cddo`). Must be one of `co-cddo`, `gds-dtx`.
+- `--org`: GitHub org to use for template references. Defaults to the org recorded in `pyproject.toml` when the project was created, then `co-cddo`. Must be one of `co-cddo`, `gds-dtx`.
 
 ## Other commands
 

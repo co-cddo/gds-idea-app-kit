@@ -540,6 +540,7 @@ def run_init(
         app_name=app_name,
         tool_version=__version__,
         project_dir=project_dir,
+        org=org,
     )
     write_manifest(project_dir, manifest)
 
@@ -781,6 +782,7 @@ def _run_init_static(app_name: str, python_version: str, org: str = GITHUB_ORG) 
         app_name=app_name,
         tool_version=__version__,
         project_dir=project_dir,
+        org=org,
     )
     write_manifest(project_dir, manifest)
 
@@ -959,6 +961,7 @@ def _run_init_python(
     _copy_template(
         templates / "python" / "ci.yml",
         project_dir / ".github" / "workflows" / "ci.yml",
+        variables=template_vars,
     )
     _copy_template(
         templates / "common" / "techdebt.yml",
@@ -969,11 +972,13 @@ def _run_init_python(
         _copy_template(
             templates / "python" / "release_no_publish.yml",
             project_dir / ".github" / "workflows" / "release.yml",
+            variables=template_vars,
         )
     else:
         _copy_template(
             templates / "python" / "release.yml",
             project_dir / ".github" / "workflows" / "release.yml",
+            variables=template_vars,
         )
 
     # -- Copy CODEOWNERS --
@@ -1050,6 +1055,7 @@ def _run_init_python(
         app_name=app_name,
         tool_version=__version__,
         project_dir=project_dir,
+        org=org,
     )
     write_manifest(project_dir, manifest)
 
